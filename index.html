@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <title>Ninja Personal Agenda 🥷 | Montador de Treino + Biblioteca Completa</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background: radial-gradient(circle at 20% 30%, #0B0C10, #030407);
+            color: #F0F3F8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 16px;
+        }
+
+        .app-container {
+            max-width: 480px;
+            width: 100%;
+            margin: 0 auto;
+            background: rgba(12, 14, 22, 0.92);
+            backdrop-filter: blur(2px);
+            border-radius: 48px 48px 32px 32px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 165, 0, 0.2);
+            overflow: hidden;
+        }
+
+        .screen {
+            padding: 20px 18px 28px;
+            transition: all 0.2s ease;
+        }
+
+        .scroll-area {
+            max-height: 55vh;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .scroll-area::-webkit-scrollbar {
+            width: 4px;
+        }
+        .scroll-area::-webkit-scrollbar-track {
+            background: #1e1f2c;
+            border-radius: 8px;
+        }
+        .scroll-area::-webkit-scrollbar-thumb {
+            background: #ff8c42;
+            border-radius: 8px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .title-ninja {
+            font-size: 1.7rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #FFB347, #FF6A00);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .badge-date {
+            background: #1E202F;
+            padding: 6px 12px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+        }
+
+        .greeting-card {
+            background: linear-gradient(145deg, #181C2A, #10121C);
+            border-radius: 32px;
+            padding: 18px;
+            margin-bottom: 20px;
+            border-left: 3px solid #ff9f4a;
+        }
+
+        .personal-name {
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .stats-row {
+            display: flex;
+            gap: 12px;
+            margin: 15px 0;
+        }
+        .stat-card {
+            background: #0F111C;
+            border-radius: 24px;
+            padding: 10px;
+            flex: 1;
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #fca61f;
+        }
+
+        .btn-primary {
+            background: linear-gradient(95deg, #FF8C42, #FF5E00);
+            border: none;
+            width: 100%;
+            padding: 12px;
+            border-radius: 48px;
+            font-weight: bold;
+            color: #0a0c15;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin: 12px 0;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+
+        .btn-secondary {
+            background: #2A2E46;
+            border: none;
+            padding: 10px;
+            border-radius: 40px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .schedule-item, .evolution-card, .workout-item {
+            background: #131724;
+            border-radius: 24px;
+            padding: 14px;
+            margin-bottom: 12px;
+            border-left: 5px solid #ff914d;
+        }
+
+        .progress-bar {
+            background: #2a2e42;
+            border-radius: 20px;
+            height: 12px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+        .progress-fill {
+            background: #39ff14;
+            width: 0%;
+            height: 100%;
+            border-radius: 20px;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            font-size: 1.3rem;
+            cursor: pointer;
+            margin: 0 4px;
+            color: #ffaa66;
+        }
+
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #292e42;
+            padding-bottom: 8px;
+        }
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 8px 14px;
+            font-weight: 600;
+            color: #9aa1b9;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        .tab-btn.active {
+            background: #ff8c42;
+            color: #0a0c15;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(8px);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-card {
+            background: #10131F;
+            border-radius: 32px;
+            max-width: 380px;
+            width: 90%;
+            padding: 22px;
+            border: 1px solid #ffa047;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border-radius: 28px;
+            border: 1px solid #2c2f44;
+            background: #0A0C16;
+            color: white;
+            margin-top: 5px;
+        }
+
+        .flex-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        /* Drag and drop styles */
+        .exercise-library {
+            background: #0F111C;
+            border-radius: 24px;
+            padding: 12px;
+            margin-bottom: 16px;
+        }
+        .exercise-item {
+            background: #1E2130;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 20px;
+            cursor: grab;
+            transition: 0.1s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .exercise-item:active {
+            cursor: grabbing;
+        }
+        .workout-area {
+            background: #0A0C16;
+            border-radius: 24px;
+            padding: 16px;
+            min-height: 200px;
+            border: 2px dashed #ff8c42;
+            margin: 16px 0;
+        }
+        .workout-slot {
+            background: #1E2130;
+            margin: 8px 0;
+            padding: 12px;
+            border-radius: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .workout-settings {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .workout-settings input {
+            width: 60px;
+            text-align: center;
+            margin: 0;
+        }
+        .remove-exercise {
+            background: #ff4444;
+            border: none;
+            border-radius: 30px;
+            padding: 5px 12px;
+            color: white;
+            cursor: pointer;
+        }
+        .dragover {
+            background: #2a2f44;
+        }
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            margin-top: 20px;
+            color: #6a7290;
+        }
+        canvas {
+            max-width: 100%;
+            border-radius: 16px;
+            margin-top: 8px;
+        }
+        .exercise-badge {
+            font-size: 0.7rem;
+            background: #2a2e46;
+            padding: 2px 8px;
+            border-radius: 20px;
+        }
+        .section-title {
+            font-weight: bold;
+            margin: 12px 0 8px 0;
+            color: #ffaa66;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-container" id="appRoot">
+    <div id="dynamicContent"></div>
+</div>
+
+<script>
+    // ==================== DADOS COMPLETOS ====================
+    let personal = { name: "Alex Nitro", age: 32, email: "alex@ninjapersonal.com" };
+    let clients = [];
+    let appointments = [];
+    
+    // Sistema de treino - cada cliente pode ter um treino montado
+    let clientWorkouts = {}; // { clientId: [{ exerciseName, sets, reps, rest }] }
+    
+    // BIBLIOTECA COMPLETA DE EXERCÍCIOS (mais de 30 opções)
+    const exerciseLibrary = [
+        // Peito
+        { name: "🏋️ Supino Reto", category: "Peito" }, { name: "🏋️ Supino Inclinado", category: "Peito" },
+        { name: "🏋️ Crucifixo", category: "Peito" }, { name: "🏋️ Crossover", category: "Peito" },
+        { name: "🏋️ Supino Declinado", category: "Peito" }, { name: "🏋️ Peck Deck", category: "Peito" },
+        // Pernas
+        { name: "🦵 Agachamento Livre", category: "Pernas" }, { name: "🦵 Leg Press 45°", category: "Pernas" },
+        { name: "🦵 Cadeira Extensora", category: "Pernas" }, { name: "🦵 Mesa Flexora", category: "Pernas" },
+        { name: "🦵 Stiff", category: "Pernas" }, { name: "🦵 Panturrilha em Pé", category: "Pernas" },
+        { name: "🦵 Avanço (Lunges)", category: "Pernas" }, { name: "🦵 Agachamento Sumô", category: "Pernas" },
+        // Costas
+        { name: "🔱 Levantamento Terra", category: "Costas" }, { name: "🔱 Puxada Frontal", category: "Costas" },
+        { name: "🔱 Remada Curvada", category: "Costas" }, { name: "🔱 Remada Sentada", category: "Costas" },
+        { name: "🔱 Pulldown", category: "Costas" }, { name: "🔱 Crucifixo Inverso", category: "Costas" },
+        // Braços
+        { name: "💪 Rosca Direta", category: "Braços" }, { name: "💪 Rosca Alternada", category: "Braços" },
+        { name: "💪 Rosca Martelo", category: "Braços" }, { name: "💪 Tríceps Corda", category: "Braços" },
+        { name: "💪 Tríceps Testa", category: "Braços" }, { name: "💪 Tríceps Francês", category: "Braços" },
+        // Ombro
+        { name: "🎯 Desenvolvimento Militar", category: "Ombro" }, { name: "🎯 Elevação Lateral", category: "Ombro" },
+        { name: "🎯 Elevação Frontal", category: "Ombro" }, { name: "🎯 Crucifixo Inverso", category: "Ombro" },
+        { name: "🎯 Encolhimento de Ombros", category: "Ombro" },
+        // Cardio e Funcional
+        { name: "🏃‍♂️ Corrida na Esteira", category: "Cardio" }, { name: "🏃‍♂️ Bicicleta Ergométrica", category: "Cardio" },
+        { name: "🏃‍♂️ Jump (Polichinelo)", category: "Cardio" }, { name: "🏃‍♂️ Burpee", category: "Cardio" },
+        { name: "⚡ Prancha", category: "Funcional" }, { name: "⚡ Abdominal Remador", category: "Funcional" },
+        { name: "⚡ Prancha Lateral", category: "Funcional" }, { name: "⚡ Mountain Climber", category: "Funcional" }
+    ];
+
+    // Evolução (para manter gráfico)
+    const todayStr = new Date().toISOString().split('T')[0];
+
+    function saveAll() {
+        localStorage.setItem('ninja_personal', JSON.stringify(personal));
+        localStorage.setItem('ninja_clients', JSON.stringify(clients));
+        localStorage.setItem('ninja_appointments', JSON.stringify(appointments));
+        localStorage.setItem('ninja_clientWorkouts', JSON.stringify(clientWorkouts));
+    }
+
+    function loadAll() {
+        const p = localStorage.getItem('ninja_personal');
+        if(p) personal = JSON.parse(p);
+        const c = localStorage.getItem('ninja_clients');
+        if(c) clients = JSON.parse(c);
+        const a = localStorage.getItem('ninja_appointments');
+        if(a) appointments = JSON.parse(a);
+        const w = localStorage.getItem('ninja_clientWorkouts');
+        if(w) clientWorkouts = JSON.parse(w);
+        
+        if(clients.length === 0) {
+            clients.push({ id: "c1", name: "Ana Souza", history: [{ date: "2025-03-01", weight: 68, bodyfat: 30, measures: "90-70-95" }] });
+            clients.push({ id: "c2", name: "Carlos M.", history: [{ date: "2025-03-10", weight: 85, bodyfat: 22, measures: "100-85-98" }] });
+            saveAll();
+        }
+        if(appointments.length === 0) {
+            appointments.push({ id: "a1", clientId: "c1", clientName: "Ana Souza", date: todayStr, time: "09:00", type: "Musculação", obs: "Foco glúteos", completed: false });
+            appointments.push({ id: "a2", clientId: "c2", clientName: "Carlos M.", date: todayStr, time: "11:30", type: "Funcional", obs: "", completed: false });
+            saveAll();
+        }
+        if(Object.keys(clientWorkouts).length === 0) {
+            clientWorkouts["c1"] = [
+                { exerciseName: "🏋️ Supino Reto", sets: 4, reps: 10, rest: 60 },
+                { exerciseName: "🦵 Agachamento", sets: 4, reps: 12, rest: 90 }
+            ];
+            saveAll();
+        }
+    }
+
+    function getTodayApps() {
+        return appointments.filter(a => a.date === todayStr).sort((a,b)=>a.time.localeCompare(b.time));
+    }
+
+    // ========== RENDER PRINCIPAL ==========
+    let activeTab = "dashboard";
+    let currentWorkoutClientId = null;
+    let myChart = null;
+
+    function render() {
+        const root = document.getElementById('dynamicContent');
+        if(!root) return;
+        const todayApps = getTodayApps();
+        const totalAlunos = clients.length;
+        const next = todayApps.find(a => !a.completed) || todayApps[0];
+
+        const tabsHtml = `
+            <div class="tabs">
+                <button class="tab-btn ${activeTab==='dashboard'?'active':''}" data-tab="dashboard">📊 Início</button>
+                <button class="tab-btn ${activeTab==='agenda'?'active':''}" data-tab="agenda">📅 Agenda</button>
+                <button class="tab-btn ${activeTab==='evolucao'?'active':''}" data-tab="evolucao">📈 Evolução</button>
+                <button class="tab-btn ${activeTab==='treino'?'active':''}" data-tab="treino">💪 Montar Treino</button>
+                <button class="tab-btn ${activeTab==='playlist'?'active':''}" data-tab="playlist">🎵 Playlist</button>
+            </div>
+        `;
+        
+        let content = "";
+        if(activeTab === "dashboard") {
+            content = `
+                <div class="screen">
+                    <div class="header"><div class="title-ninja">🥷 Ninja Personal Pro</div><div class="badge-date">${new Date().toLocaleDateString()}</div></div>
+                    <div class="greeting-card">
+                        <div class="personal-name">💪 ${personal.name}, ${personal.age} anos</div>
+                        <div>📧 ${personal.email}</div>
+                        <div style="margin-top:8px">⏰ ${new Date().toLocaleTimeString()}</div>
+                    </div>
+                    <div class="stats-row">
+                        <div class="stat-card">👥 Alunos<br><span class="stat-number">${totalAlunos}</span></div>
+                        <div class="stat-card">📅 Hoje<br><span class="stat-number">${todayApps.length}</span></div>
+                    </div>
+                    <div class="next-appt" style="background:#0B0E17; border-radius:24px; padding:12px">
+                        ⏩ Próximo: ${next ? `${next.clientName} às ${next.time} - ${next.type}` : "Nenhum agendamento"}
+                    </div>
+                    <button class="btn-primary" id="quickAgend">➕ + Novo Agendamento</button>
+                    <button class="btn-primary" id="configPersonalBtn" style="background:#2a2e46; color:white">✏️ Editar Perfil</button>
+                    <footer>Lembrete automático ativado ✅</footer>
+                </div>
+            `;
+        } 
+        else if (activeTab === "agenda") {
+            content = `
+                <div class="screen">
+                    <div class="header"><div class="title-ninja">📅 Agenda Diária</div></div>
+                    <button class="btn-primary" id="newAgendaBtn">➕ Criar agendamento</button>
+                    <div class="scroll-area">
+                        ${todayApps.length===0 ? "<div>Nenhum agendamento hoje</div>" : todayApps.map(app => `
+                            <div class="schedule-item">
+                                <div><strong>${app.clientName}</strong><br>⏰ ${app.time} | ${app.type}<br>${app.obs ? `📌 ${app.obs}` : ""}</div>
+                                <div class="flex-row">
+                                    <button class="icon-btn complete-btn" data-id="${app.id}">${app.completed ? "🔄" : "✔️"}</button>
+                                    <button class="icon-btn edit-btn" data-id="${app.id}">✏️</button>
+                                    <button class="icon-btn delete-btn" data-id="${app.id}">❌</button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+        else if (activeTab === "evolucao") {
+            content = `
+                <div class="screen">
+                    <div class="header"><div class="title-ninja">📊 Evolução do Aluno</div></div>
+                    <select id="clientSelectEvo" style="margin-bottom:12px">
+                        ${clients.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
+                    </select>
+                    <div id="evolutionDetail">
+                        ${renderEvolutionDetailHTML()}
+                    </div>
+                    <button class="btn-primary" id="addMeasureBtn">➕ Registrar Nova Medição</button>
+                </div>
+            `;
+        }
+        else if (activeTab === "treino") {
+            content = `
+                <div class="screen">
+                    <div class="header"><div class="title-ninja">💪 Montador de Treino</div></div>
+                    <select id="workoutClientSelect" style="margin-bottom:12px">
+                        ${clients.map(c => `<option value="${c.id}" ${currentWorkoutClientId === c.id ? 'selected' : ''}>${c.name}</option>`).join('')}
+                    </select>
+                    
+                    <div class="exercise-library">
+                        <div style="font-weight:bold; margin-bottom:8px;">📚 Biblioteca de Exercícios (arraste para montar)</div>
+                        <div id="exerciseList" style="max-height:250px; overflow-y:auto;">
+                            ${exerciseLibrary.map((ex, idx) => `
+                                <div class="exercise-item" draggable="true" data-exercise='${JSON.stringify(ex)}' data-exercise-name="${ex.name}">
+                                    <span>${ex.name}</span>
+                                    <span class="exercise-badge">${ex.category}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div style="font-weight:bold; margin:8px 0 4px 0">📋 Treino Montado (área de soltar)</div>
+                    <div id="workoutArea" class="workout-area" dropzone="move">
+                        ${renderWorkoutList()}
+                    </div>
+                    
+                    <div class="flex-row">
+                        <button id="saveWorkoutBtn" class="btn-primary" style="flex:1">💾 Salvar Treino</button>
+                        <button id="clearWorkoutBtn" class="btn-secondary" style="flex:0.5">🗑️ Limpar</button>
+                    </div>
+                    <footer>Arraste exercícios da biblioteca para montar a ficha de treino</footer>
+                </div>
+            `;
+        }
+        else if (activeTab === "playlist") {
+            content = `
+                <div class="screen">
+                    <div class="header"><div class="title-ninja">🎧 Modo Treino</div></div>
+                    <div class="flex-row" style="gap:8px; margin-bottom:12px">
+                        <button id="playMusicBtn" class="btn-primary" style="margin:0">▶️ Play Motivação</button>
+                        <button id="stopMusicBtn" class="btn-primary" style="background:#444">⏹️ Stop</button>
+                    </div>
+                    <div id="playlistContainer">
+                        <div class="playlist-item">🎵 Eye of the Tiger - Pesado</div>
+                        <div class="playlist-item">⚡ Stronger - Motivação</div>
+                        <div class="playlist-item">🏃 Running - Cardio Mix</div>
+                    </div>
+                    <footer>Música ambiente para treino intenso 💥</footer>
+                </div>
+            `;
+        }
+
+        root.innerHTML = tabsHtml + content;
+        attachEvents();
+        
+        if(activeTab === "evolucao" && clients.length) {
+            const select = document.getElementById('clientSelectEvo');
+            if(select) drawChartForClient(select.value);
+        }
+        if(activeTab === "treino") {
+            setupDragAndDrop();
+            const select = document.getElementById('workoutClientSelect');
+            if(select && !currentWorkoutClientId) currentWorkoutClientId = select.value;
+            if(select) {
+                select.onchange = (e) => {
+                    currentWorkoutClientId = e.target.value;
+                    render();
+                };
+            }
+        }
+    }
+
+    function renderEvolutionDetailHTML() {
+        const select = document.getElementById('clientSelectEvo');
+        if(!select && activeTab !== "evolucao") return "";
+        const clientId = select ? select.value : (clients[0]?.id);
+        const client = clients.find(c => c.id === clientId);
+        if(!client || !client.history.length) return "<div>Sem histórico de evolução</div>";
+        const last = client.history[client.history.length-1];
+        return `
+            <div class="evolution-card">
+                <h4>${client.name}</h4>
+                <div>📅 Última medição: ${last.date}</div>
+                <div>⚖️ Peso: ${last.weight} kg</div>
+                <div>💪 Gordura: ${last.bodyfat}%</div>
+                <div>📏 Medidas: ${last.measures}</div>
+                <div class="progress-bar"><div class="progress-fill" style="width: ${Math.min(100, (100-last.bodyfat)/50*100)}%"></div></div>
+                <canvas id="progressChart" width="300" height="150"></canvas>
+                <div class="obs-small">💡 Evolução: ${last.bodyfat < 25 ? "Excelente!" : "Foco no cardio e dieta"}</div>
+            </div>
+        `;
+    }
+
+    function renderWorkoutList() {
+        const clientId = currentWorkoutClientId || (clients[0]?.id);
+        const workouts = clientWorkouts[clientId] || [];
+        if(workouts.length === 0) {
+            return `<div style="text-align:center; color:#aaa; padding:30px;">Arraste exercícios para cá<br>👇</div>`;
+        }
+        return workouts.map((item, idx) => `
+            <div class="workout-slot" data-index="${idx}">
+                <div style="flex:2; font-weight:bold;">${item.exerciseName}</div>
+                <div class="workout-settings">
+                    <span>Séries:</span>
+                    <input type="number" class="sets-input" value="${item.sets}" min="1" max="10" style="width:55px;">
+                    <span>Reps:</span>
+                    <input type="number" class="reps-input" value="${item.reps}" min="1" max="50" style="width:55px;">
+                    <span>Descanso(s):</span>
+                    <input type="number" class="rest-input" value="${item.rest}" min="10" max="180" step="5" style="width:65px;">
+                    <button class="remove-exercise" data-index="${idx}">✖</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function setupDragAndDrop() {
+        const draggables = document.querySelectorAll('.exercise-item');
+        const dropZone = document.getElementById('workoutArea');
+        
+        draggables.forEach(drag => {
+            drag.addEventListener('dragstart', (e) => {
+                const exData = drag.getAttribute('data-exercise');
+                e.dataTransfer.setData('text/plain', exData);
+                e.dataTransfer.effectAllowed = 'copy';
+            });
+        });
+        
+        if(dropZone) {
+            dropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.classList.add('dragover');
+            });
+            dropZone.addEventListener('dragleave', () => {
+                dropZone.classList.remove('dragover');
+            });
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('dragover');
+                const rawData = e.dataTransfer.getData('text/plain');
+                if(rawData) {
+                    const exercise = JSON.parse(rawData);
+                    const clientId = currentWorkoutClientId || (clients[0]?.id);
+                    if(!clientWorkouts[clientId]) clientWorkouts[clientId] = [];
+                    clientWorkouts[clientId].push({
+                        exerciseName: exercise.name,
+                        sets: 3,
+                        reps: 12,
+                        rest: 60
+                    });
+                    saveAll();
+                    render();
+                    setupDragAndDrop();
+                }
+            });
+        }
+        
+        document.querySelectorAll('.remove-exercise').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const idx = parseInt(btn.getAttribute('data-index'));
+                const clientId = currentWorkoutClientId || (clients[0]?.id);
+                if(clientWorkouts[clientId]) {
+                    clientWorkouts[clientId].splice(idx, 1);
+                    saveAll();
+                    render();
+                    setupDragAndDrop();
+                }
+            });
+        });
+        
+        document.querySelectorAll('.sets-input').forEach((input, i) => {
+            input.addEventListener('change', (e) => {
+                const clientId = currentWorkoutClientId || (clients[0]?.id);
+                if(clientWorkouts[clientId] && clientWorkouts[clientId][i]) {
+                    clientWorkouts[clientId][i].sets = parseInt(e.target.value);
+                    saveAll();
+                }
+            });
+        });
+        document.querySelectorAll('.reps-input').forEach((input, i) => {
+            input.addEventListener('change', (e) => {
+                const clientId = currentWorkoutClientId || (clients[0]?.id);
+                if(clientWorkouts[clientId] && clientWorkouts[clientId][i]) {
+                    clientWorkouts[clientId][i].reps = parseInt(e.target.value);
+                    saveAll();
+                }
+            });
+        });
+        document.querySelectorAll('.rest-input').forEach((input, i) => {
+            input.addEventListener('change', (e) => {
+                const clientId = currentWorkoutClientId || (clients[0]?.id);
+                if(clientWorkouts[clientId] && clientWorkouts[clientId][i]) {
+                    clientWorkouts[clientId][i].rest = parseInt(e.target.value);
+                    saveAll();
+                }
+            });
+        });
+    }
+
+    function drawChartForClient(clientId) {
+        const client = clients.find(c => c.id === clientId);
+        if(!client || !client.history.length) return;
+        const ctx = document.getElementById('progressChart')?.getContext('2d');
+        if(!ctx) return;
+        if(myChart) myChart.destroy();
+        const dates = client.history.map(h => h.date.slice(5));
+        const weights = client.history.map(h => h.weight);
+        const fats = client.history.map(h => h.bodyfat);
+        myChart = new Chart(ctx, {
+            type: 'line',
+            data: { labels: dates, datasets: [{ label: 'Peso (kg)', data: weights, borderColor: '#ff8c42', tension: 0.2 }, { label: '% Gordura', data: fats, borderColor: '#39ff14' }] },
+            options: { responsive: true, maintainAspectRatio: true }
+        });
+    }
+
+    function attachEvents() {
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.onclick = () => { activeTab = btn.dataset.tab; render(); };
+        });
+        if(document.getElementById('quickAgend')) document.getElementById('quickAgend').onclick = () => openAgendamentoModal();
+        if(document.getElementById('newAgendaBtn')) document.getElementById('newAgendaBtn').onclick = () => openAgendamentoModal();
+        if(document.getElementById('configPersonalBtn')) document.getElementById('configPersonalBtn').onclick = () => openPersonalModal();
+        if(document.getElementById('addMeasureBtn')) document.getElementById('addMeasureBtn').onclick = () => openMeasureModal();
+        if(document.getElementById('saveWorkoutBtn')) {
+            document.getElementById('saveWorkoutBtn').onclick = () => {
+                alert(`✅ Treino salvo com sucesso para ${clients.find(c=>c.id===currentWorkoutClientId)?.name}!`);
+                saveAll();
+            };
+        }
+        if(document.getElementById('clearWorkoutBtn')) {
+            document.getElementById('clearWorkoutBtn').onclick = () => {
+                if(confirm('Limpar todo o treino atual?')) {
+                    const clientId = currentWorkoutClientId || (clients[0]?.id);
+                    clientWorkouts[clientId] = [];
+                    saveAll();
+                    render();
+                }
+            };
+        }
+        
+        document.querySelectorAll('.complete-btn').forEach(btn => {
+            btn.onclick = (e) => { const id = btn.dataset.id; const app = appointments.find(a=>a.id===id); if(app) { app.completed=!app.completed; saveAll(); render(); } };
+        });
+        document.querySelectorAll('.edit-btn').forEach(btn => {
+            btn.onclick = (e) => { const id = btn.dataset.id; const app = appointments.find(a=>a.id===id); if(app) openEditAppModal(app); };
+        });
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+            btn.onclick = (e) => { appointments = appointments.filter(a=>a.id!==btn.dataset.id); saveAll(); render(); };
+        });
+        
+        if(document.getElementById('clientSelectEvo')) {
+            document.getElementById('clientSelectEvo').onchange = (e) => { drawChartForClient(e.target.value); updateEvolutionDetail(); };
+        }
+        
+        if(document.getElementById('playMusicBtn')) {
+            document.getElementById('playMusicBtn').onclick = () => {
+                const audio = new Audio("https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3");
+                audio.play();
+                window.currentAudio = audio;
+            };
+            document.getElementById('stopMusicBtn').onclick = () => { if(window.currentAudio) window.currentAudio.pause(); };
+        }
+    }
+    
+    function updateEvolutionDetail() {
+        const detailDiv = document.getElementById('evolutionDetail');
+        if(detailDiv) {
+            const select = document.getElementById('clientSelectEvo');
+            if(select) {
+                const client = clients.find(c=>c.id===select.value);
+                if(client && client.history.length){
+                    const last = client.history[client.history.length-1];
+                    detailDiv.innerHTML = `<div class="evolution-card"><h4>${client.name}</h4><div>Peso: ${last.weight} kg | Gordura: ${last.bodyfat}%</div><div>Medidas: ${last.measures}</div><canvas id="progressChart" width="300" height="150"></canvas></div>`;
+                    drawChartForClient(select.value);
+                }
+            }
+        }
+    }
+
+    // MODAL DE AGENDAMENTO COM MAIS OPÇÕES DE EXERCÍCIO
+    function openAgendamentoModal() {
+        const modal = document.createElement('div'); modal.className = 'modal'; modal.id='tempModal';
+        modal.innerHTML = `
+            <div class="modal-card">
+                <h3>📅 Novo Agendamento</h3>
+                <div class="input-group"><label>Nome do Aluno</label><input id="modalClientName" placeholder="Ex: João Silva"></div>
+                <div class="input-group"><label>Horário</label><input id="modalTime" type="time" value="14:00"></div>
+                <div class="input-group"><label>Tipo de Treino</label><select id="modalType">
+                    <option>Musculação</option><option>Funcional</option><option>Cardio</option><option>HIIT</option><option>Cross Training</option><option>Alongamento</option>
+                </select></div>
+                <div class="input-group"><label>📋 Exercícios do Dia (múltipla escolha)</label>
+                    <select id="modalExercises" multiple size="6" style="height:140px;">
+                        ${exerciseLibrary.slice(0, 20).map(ex => `<option value="${ex.name}">${ex.name} (${ex.category})</option>`).join('')}
+                    </select>
+                    <small style="color:#aaa">Segure Ctrl/Cmd para selecionar vários</small>
+                </div>
+                <div class="input-group"><label>Observações (lesão, foco, etc)</label><textarea id="modalObs" rows="2" placeholder="Ex: lesão no ombro, foco em pernas"></textarea></div>
+                <div class="flex-row"><button id="saveModalBtn" class="btn-primary">Salvar Agendamento</button><button id="closeModalBtn" class="btn-secondary">Cancelar</button></div>
+            </div>`;
+        document.body.appendChild(modal); modal.style.display='flex';
+        document.getElementById('saveModalBtn').onclick = () => {
+            const name = document.getElementById('modalClientName').value;
+            if(!name) { alert("Nome do aluno é obrigatório"); return; }
+            const selectedExercises = Array.from(document.getElementById('modalExercises').selectedOptions).map(opt => opt.value);
+            const obsExercises = selectedExercises.length ? `🏋️ Exercícios: ${selectedExercises.join(", ")}` : "";
+            const obsText = document.getElementById('modalObs').value;
+            const finalObs = obsExercises + (obsText ? ` | ${obsText}` : "");
+            
+            const newApp = { 
+                id: Date.now().toString(), 
+                clientId: "new", 
+                clientName: name, 
+                date: todayStr, 
+                time: document.getElementById('modalTime').value, 
+                type: document.getElementById('modalType').value, 
+                obs: finalObs, 
+                completed: false,
+                exercises: selectedExercises
+            };
+            appointments.push(newApp);
+            saveAll(); render(); modal.remove();
+        };
+        document.getElementById('closeModalBtn').onclick = () => modal.remove();
+    }
+
+    // MODAL DE EDIÇÃO COM MAIS OPÇÕES DE EXERCÍCIO
+    function openEditAppModal(app) {
+        const modal = document.createElement('div'); modal.className='modal';
+        const currentExercises = app.exercises || [];
+        modal.innerHTML = `
+            <div class="modal-card">
+                <h3>✏️ Editar Agendamento</h3>
+                <div class="input-group"><label>Nome do Aluno</label><input id="editName" value="${app.clientName}"></div>
+                <div class="input-group"><label>Horário</label><input id="editTime" value="${app.time}"></div>
+                <div class="input-group"><label>Tipo de Treino</label><select id="editType">
+                    <option ${app.type==='Musculação'?'selected':''}>Musculação</option>
+                    <option ${app.type==='Funcional'?'selected':''}>Funcional</option>
+                    <option ${app.type==='Cardio'?'selected':''}>Cardio</option>
+                    <option ${app.type==='HIIT'?'selected':''}>HIIT</option>
+                    <option ${app.type==='Cross Training'?'selected':''}>Cross Training</option>
+                    <option ${app.type==='Alongamento'?'selected':''}>Alongamento</option>
+                </select></div>
+                <div class="input-group"><label>📋 Exercícios do Dia (múltipla escolha)</label>
+                    <select id="editExercises" multiple size="6" style="height:140px;">
+                        ${exerciseLibrary.slice(0, 25).map(ex => `<option value="${ex.name}" ${currentExercises.includes(ex.name) ? 'selected' : ''}>${ex.name} (${ex.category})</option>`).join('')}
+                    </select>
+                    <small style="color:#aaa">Segure Ctrl/Cmd para selecionar vários</small>
+                </div>
+                <div class="input-group"><label>Observações</label><textarea id="editObs" rows="2">${app.obs || ''}</textarea></div>
+                <div class="flex-row"><button id="updateAppBtn" class="btn-primary">Salvar Alterações</button><button id="cancelEditBtn" class="btn-secondary">Cancelar</button></div>
+            </div>`;
+        document.body.appendChild(modal); modal.style.display='flex';
+        document.getElementById('updateAppBtn').onclick = () => {
+            const selectedExercises = Array.from(document.getElementById('editExercises').selectedOptions).map(opt => opt.value);
+            const obsExercises = selectedExercises.length ? `🏋️ Exercícios: ${selectedExercises.join(", ")}` : "";
+            const obsText = document.getElementById('editObs').value;
+            const finalObs = obsExercises + (obsText ? ` | ${obsText}` : "");
+            
+            app.clientName = document.getElementById('editName').value;
+            app.time = document.getElementById('editTime').value;
+            app.type = document.getElementById('editType').value;
+            app.obs = finalObs;
+            app.exercises = selectedExercises;
+            saveAll(); render(); modal.remove();
+        };
+        document.getElementById('cancelEditBtn').onclick = () => modal.remove();
+    }
+
+    function openPersonalModal() {
+        const modal = document.createElement('div'); modal.className = 'modal';
+        modal.innerHTML = `<div class="modal-card"><h3>Editar Personal</h3><input id="pName" value="${personal.name}" placeholder="Nome"><input id="pAge" value="${personal.age}" placeholder="Idade"><input id="pEmail" value="${personal.email}" placeholder="Email"><button id="savePersonalBtn" class="btn-primary">Salvar</button><button id="closePerBtn" class="btn-secondary">Fechar</button></div>`;
+        document.body.appendChild(modal); modal.style.display='flex';
+        document.getElementById('savePersonalBtn').onclick = () => { personal.name = document.getElementById('pName').value; personal.age = parseInt(document.getElementById('pAge').value); personal.email = document.getElementById('pEmail').value; saveAll(); render(); modal.remove(); };
+        document.getElementById('closePerBtn').onclick = () => modal.remove();
+    }
+
+    function openMeasureModal() {
+        const selClient = document.getElementById('clientSelectEvo')?.value || clients[0]?.id;
+        const modal = document.createElement('div'); modal.className='modal';
+        modal.innerHTML = `<div class="modal-card"><h3>Nova Evolução</h3><select id="measClientId">${clients.map(c=>`<option value="${c.id}" ${c.id===selClient?'selected':''}>${c.name}</option>`).join('')}</select><input id="weight" placeholder="Peso kg" type="number"><input id="bodyfat" placeholder="% Gordura" type="number"><input id="measures" placeholder="Medidas (ex: 90-70-95)"><button id="saveMeasureBtn" class="btn-primary">Registrar</button></div>`;
+        document.body.appendChild(modal); modal.style.display='flex';
+        document.getElementById('saveMeasureBtn').onclick = () => {
+            const cid = document.getElementById('measClientId').value;
+            const client = clients.find(c=>c.id===cid);
+            if(client) {
+                client.history.push({ date: todayStr, weight: parseFloat(document.getElementById('weight').value), bodyfat: parseFloat(document.getElementById('bodyfat').value), measures: document.getElementById('measures').value });
+                saveAll(); render(); modal.remove();
+            }
+        };
+    }
+
+    loadAll();
+    render();
+    setInterval(() => { if(activeTab==="dashboard") render(); }, 60000);
+</script>
+</body>
+</html>
